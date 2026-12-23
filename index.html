@@ -34,6 +34,33 @@
     background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 6px; font-size: 15px;
   }
 
+  /* --- Скруглённая форма виджета chatme --- */
+  /* окно чата: скруглённые углы и тень */
+  [class*="_widgetContainer_"] {
+    border-radius: 16px !important;
+    overflow: hidden !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .15) !important;
+  }
+  /* на компьютере: отступ от нижнего и правого края, чтобы были видны нижние скругления */
+  @media (min-width: 481px) {
+    [class*="_widgetContainer_"]:not([class*="_embedMode_"]) {
+      bottom: 16px !important;
+      right: 16px !important;
+    }
+  }
+  /* шапка «Добро пожаловать в чат!» */
+  [class*="_header_"] {
+    border-radius: 16px 16px 0 0 !important;
+    outline: none !important;
+  }
+  /* поле ввода и кнопка отправки (только в форме ввода, не кнопки быстрых ответов) */
+  [class*="_messageForm_"] [class*="_input_"] {
+    border-radius: 20px !important;
+  }
+  [class*="_messageForm_"] [class*="_button_"] {
+    border-radius: 50% !important;
+  }
+
   /* --- Правки виджета chatme для телефонов: клавиатура не должна закрывать поле ввода --- */
   @media (max-width: 480px) {
     /* шрифт < 16px заставляет iOS увеличивать страницу при фокусе и сбивает раскладку */
@@ -42,7 +69,9 @@
     [class*="_widgetContainer_"][data-kb-fit] {
       bottom: auto !important; max-height: none !important;
       display: flex !important; flex-direction: column !important;
+      border-radius: 0 !important; box-shadow: none !important;
     }
+    [class*="_widgetContainer_"][data-kb-fit] [class*="_header_"] { border-radius: 0 !important; }
     [class*="_widgetContainer_"][data-kb-fit] > * { flex: 0 0 auto; }
     [class*="_widgetContainer_"][data-kb-fit] > :nth-child(2) {
       flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
