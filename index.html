@@ -34,35 +34,112 @@
     background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 6px; font-size: 15px;
   }
 
-  /* --- Скруглённая форма виджета chatme --- */
-  /* окно чата: скруглённые углы и тень */
-  [class*="_widgetContainer_"] {
-    border-radius: 16px !important;
-    overflow: hidden !important;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, .15) !important;
-  }
-  /* на компьютере: отступ от нижнего и правого края, чтобы были видны нижние скругления */
-  @media (min-width: 481px) {
-    [class*="_widgetContainer_"]:not([class*="_embedMode_"]) {
-      bottom: 16px !important;
-      right: 16px !important;
-    }
-  }
-  /* шапка «Добро пожаловать в чат!» */
-  [class*="_header_"] {
-    border-radius: 16px 16px 0 0 !important;
-    outline: none !important;
-  }
-  /* поле ввода и кнопка отправки (только в форме ввода, не кнопки быстрых ответов) */
-  [class*="_messageForm_"] [class*="_input_"] {
-    border-radius: 20px !important;
-  }
-  [class*="_messageForm_"] [class*="_button_"] {
-    border-radius: 50% !important;
+  /* ================= Оформление виджета chatme ================= */
+  /* Цвета и картинки — меняются здесь */
+  :root {
+    --w-accent: #76c74a;            /* облачко, кнопка отправки, сообщения пользователя */
+    --w-accent-text: #ffffff;
+    --w-bot-bubble: #eef0f2;        /* фон сообщений бота */
+    --w-bot-text: #1a1a1a;
+    --w-header-text: #1a1a1a;
+    --w-subtitle: "оператор";       /* строка под названием в шапке */
+    /* иконка бота у сообщений (временная, нейтральная) — заменить на url("https://…/robot.png") */
+    --w-bot-avatar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%23e8f5e0'/%3E%3Crect x='10' y='13' width='20' height='16' rx='5' fill='%2376c74a'/%3E%3Crect x='19' y='7' width='2' height='6' fill='%2376c74a'/%3E%3Ccircle cx='20' cy='7' r='2' fill='%2376c74a'/%3E%3Ccircle cx='16' cy='21' r='2.2' fill='%23fff'/%3E%3Ccircle cx='24' cy='21' r='2.2' fill='%23fff'/%3E%3C/svg%3E");
+    /* значок в свёрнутом облачке */
+    --w-bubble-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6.1L4.5 21l4.3-2.4c1 .3 2.1.4 3.2.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z'/%3E%3C/svg%3E");
   }
 
-  /* --- Правки виджета chatme для телефонов: клавиатура не должна закрывать поле ввода --- */
+  /* --- открытый чат --- */
+  [class*="_widgetContainer_"] {
+    right: 24px !important; bottom: 24px !important;
+    width: 340px !important; max-width: calc(100vw - 32px) !important;
+    border-radius: 16px !important; overflow: hidden !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .18) !important;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+  }
+  /* шапка: белая, аватар, название, «оператор», крестик */
+  [class*="_widgetContainer_"] [class*="_header_"] {
+    background: #fff !important; color: var(--w-header-text) !important;
+    border-radius: 0 !important; border-bottom: 1px solid #e8e8e8;
+    min-height: 60px !important; padding: 10px 16px !important; outline: none !important;
+  }
+  /* аватар в шапке — та же иконка бота (стандартный логотип chatme белый и на белом не виден) */
+  [class*="_widgetContainer_"] [class*="_header_"] img { display: none !important; }
+  [class*="_widgetContainer_"] [class*="_header_"]::before {
+    content: ""; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--w-bot-avatar) center / cover no-repeat;
+  }
+  [class*="_widgetContainer_"] [class*="_header_"] span {
+    font-size: 16px; font-weight: 700; line-height: 20px;
+  }
+  [class*="_widgetContainer_"] [class*="_header_"] span::after {
+    content: var(--w-subtitle); display: block; font-size: 12px; font-weight: 400; color: #6b7480;
+  }
+  [class*="_widgetContainer_"] [class*="_header_"]::after {
+    content: "\00d7"; font-size: 26px; line-height: 1; color: #6b7480; margin-left: auto; padding: 0 2px;
+  }
+  /* лента сообщений */
+  [class*="_widgetContainer_"] [class*="_chat_"] {
+    height: 430px !important; max-height: calc(100vh - 200px) !important;
+    border: none !important; background: #fff;
+  }
+  [class*="_widgetContainer_"] [class*="_messageDate_"] { font-size: 12px; color: #8a929b; }
+  [class*="_widgetContainer_"] [class*="_botName_"] { display: none !important; }
+  [class*="_widgetContainer_"] [class*="_chatMessage_"] { border-radius: 14px !important; }
+  /* сообщение бота: серый пузырь + иконка бота слева */
+  [class*="_widgetContainer_"] [class*="_otherMessage_"] {
+    position: relative; overflow: visible;
+    margin-left: 40px; width: calc(90% - 40px) !important;
+    background: var(--w-bot-bubble) !important; border-bottom-left-radius: 4px !important;
+  }
+  [class*="_widgetContainer_"] [class*="_otherMessage_"] [class*="_messageText_"] { color: var(--w-bot-text) !important; font-size: 14px; }
+  [class*="_widgetContainer_"] [class*="_otherMessage_"]::before {
+    content: ""; position: absolute; left: -40px; bottom: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--w-bot-avatar) center / cover no-repeat;
+  }
+  /* сообщение пользователя */
+  [class*="_widgetContainer_"] [class*="_selfMessage_"] {
+    background: var(--w-accent) !important; border-bottom-right-radius: 4px !important;
+  }
+  [class*="_widgetContainer_"] [class*="_selfMessage_"] [class*="_messageText_"] { color: var(--w-accent-text) !important; font-size: 14px; }
+  [class*="_widgetContainer_"] [class*="_buttons_"] button {
+    border-radius: 16px !important; border-color: var(--w-accent) !important; color: #2f7d16 !important; background: #fff;
+  }
+  /* поле ввода */
+  [class*="_widgetContainer_"] [class*="_messageForm_"] {
+    background: #fff !important; border-top: 1px solid #e8e8e8; padding: 10px 12px !important;
+  }
+  [class*="_widgetContainer_"] [class*="_messageForm_"] [class*="_input_"] {
+    border: none !important; outline: none; background: transparent; font-size: 14px;
+  }
+  [class*="_widgetContainer_"] [class*="_messageForm_"] [class*="_button_"] {
+    background: var(--w-accent) !important; border-radius: 50% !important; justify-content: center;
+  }
+
+  /* --- свёрнутый чат: зелёное облачко (в свёрнутом виде у виджета есть только шапка) --- */
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) {
+    width: 60px !important; height: 60px !important; min-width: 0 !important;
+    border-radius: 50% !important; background: var(--w-accent) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .2) !important; transition: transform .15s;
+  }
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])):hover { transform: scale(1.06); }
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"] {
+    width: 60px; height: 60px; min-height: 0 !important; padding: 0 !important;
+    background: var(--w-bubble-icon) center / 30px no-repeat !important; border: none;
+  }
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"] > *,
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"]::before,
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"]::after { display: none !important; }
+
+  /* --- телефоны --- */
   @media (max-width: 480px) {
+    [class*="_widgetContainer_"]:has([class*="_chat_"]) {
+      right: 0 !important; bottom: 0 !important; width: 100% !important; max-width: 100% !important;
+      border-radius: 16px 16px 0 0 !important;
+    }
+    [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) { right: 16px !important; bottom: 16px !important; }
+    [class*="_widgetContainer_"] [class*="_chat_"] { height: calc(100vh - 140px) !important; max-height: none !important; }
     /* шрифт < 16px заставляет iOS увеличивать страницу при фокусе и сбивает раскладку */
     [class*="_widgetContainer_"] input[type="text"] { font-size: 16px !important; }
     /* открытый виджет занимает ровно видимую часть экрана (над клавиатурой) */
@@ -71,7 +148,6 @@
       display: flex !important; flex-direction: column !important;
       border-radius: 0 !important; box-shadow: none !important;
     }
-    [class*="_widgetContainer_"][data-kb-fit] [class*="_header_"] { border-radius: 0 !important; }
     [class*="_widgetContainer_"][data-kb-fit] > * { flex: 0 0 auto; }
     [class*="_widgetContainer_"][data-kb-fit] > :nth-child(2) {
       flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
@@ -99,7 +175,7 @@
   <div class="hint">Откройте чат кнопкой в правом нижнем углу и задайте вопрос своими словами.</div>
 </main>
 
-<script src="https://admin.chatme-ai.site/widget/common.js?embed=true" async data-widget-id="b408f975b7310c42cb9fe7ab18f61787"></script>
+<script src="https://admin.chatme-ai.site/widget/common.js" async data-widget-id="b408f975b7310c42cb9fe7ab18f61787"></script>
 <script>
 /* Подгоняет открытый виджет chatme под видимую область экрана телефона.
    iOS не уменьшает страницу при открытой клавиатуре, и виджет, прижатый к низу, уезжает под неё. */
