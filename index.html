@@ -34,24 +34,6 @@
     background: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 6px; font-size: 15px;
   }
 
-  /* --- Правки виджета chatme для телефонов: клавиатура не должна закрывать поле ввода --- */
-  @media (max-width: 480px) {
-    /* шрифт < 16px заставляет iOS увеличивать страницу при фокусе и сбивает раскладку */
-    [class*="_widgetContainer_"] input[type="text"] { font-size: 16px !important; }
-    /* открытый виджет занимает ровно видимую часть экрана (над клавиатурой) */
-    [class*="_widgetContainer_"][data-kb-fit] {
-      bottom: auto !important; max-height: none !important;
-      display: flex !important; flex-direction: column !important;
-    }
-    [class*="_widgetContainer_"][data-kb-fit] > * { flex: 0 0 auto; }
-    [class*="_widgetContainer_"][data-kb-fit] > :nth-child(2) {
-      flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
-    }
-    [class*="_widgetContainer_"][data-kb-fit] [class*="_chat_"] {
-      height: auto !important; max-height: none !important; flex: 1 1 auto; min-height: 0;
-    }
-    html[data-kb-open], html[data-kb-open] body { overflow: hidden; }
-  }
 </style>
 </head>
 <body>
@@ -70,10 +52,139 @@
   <div class="hint">Откройте чат кнопкой в правом нижнем углу и задайте вопрос своими словами.</div>
 </main>
 
-<script src="https://admin.chatme-ai.site/widget/common.js?embed=true" async data-widget-id="b408f975b7310c42cb9fe7ab18f61787"></script>
+<!-- ===== Чат-бот для администраторов (виджет chatme) — вставить перед </body> ===== -->
+<style>
+  /* Цвета и картинки виджета — меняются здесь */
+  :root {
+    --avachat-accent: #79ce4b;        /* облачко, кнопка отправки, сообщения пациента */
+    --avachat-accent-text: #ffffff;
+    --avachat-bot-bubble: #eef0f2;    /* фон сообщений бота */
+    --avachat-bot-text: #1a1a1a;
+    --avachat-header-text: #1a1a1a;
+    --avachat-subtitle: "оператор";   /* строка под названием в шапке */
+    --avachat-bot-avatar: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTA4MCIgaGVpZ2h0PSIxMDgwIiB2aWV3Qm94PSIwIDAgMTA4MCAxMDgwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8ZyBjbGlwLXBhdGg9InVybCgjY2xpcDBfNTI4XzE2MDEpIj4KPHJlY3Qgd2lkdGg9IjEwODAiIGhlaWdodD0iMTA4MCIgZmlsbD0iI0ZGQTc0MiIvPgo8cGF0aCBkPSJNNjcxLjU0OSA4MjQuMjExQzY3MS4wMzUgODQ2LjE4MyA2MDQuNTU2IDg2Mi40NDggNTIzLjA2NSA4NjAuNTRDNDQxLjU3NCA4NTguNjMyIDM3NS45MjkgODM5LjI3MyAzNzYuNDQ0IDgxNy4zMDFDMzc2Ljk1OCA3OTUuMzI5IDQ0My40MzcgNzc5LjA2NCA1MjQuOTI4IDc4MC45NzJDNjA2LjQxOSA3ODIuODggNjcyLjA2NCA4MDIuMjM5IDY3MS41NDkgODI0LjIxMVoiIGZpbGw9IiNERkQzQ0UiLz4KPHBhdGggZD0iTTY1Mi44ODUgNzkyLjc2Qzg2OS44IDgxNi4wNjkgOTAzLjYyMyA5ODMuOTc0IDk1OS4xMzQgMTE1Ni45OEgyMTAuMDA4Vjk1OC41NjVDMjE3LjUyMiA4NjMuOTUzIDI5Ni40OTIgNzkxLjAwNSAzOTEuNDAyIDc5MS4wMDVINDAxLjI4OEwzODEuMDU5IDY3OS43Nkg2MTcuOTQ3TDY1Mi44ODUgNzkyLjc2WiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTY0NC41MDcgNzY1LjY1OUM2MDIuODU3IDc4MC40NTggNTQ4LjAzNyA3ODUuOTQgNDg5LjI5MiA3NzguNjUyQzQ1NC44NjMgNzc0LjM4MSA0MjIuODE0IDc2Ni4xODQgMzk0Ljc3NyA3NTUuMTk1TDM4MS4wNjEgNjc5Ljc2SDYxNy45NDlMNjQ0LjUwNyA3NjUuNjU5WiIgZmlsbD0iI0NGRDNEQSIvPgo8cGF0aCBkPSJNMTIwLjg1NCA0NTIuNzNDMTI2LjI1NCAzNDQuNDg2IDE3MC4xNTcgMjYyLjMzNyAyNTAuOTg1IDIwNi44MzlDMzk3LjU0NCAxMDYuMjEgNzkzLjc1IDEyMy44MjMgOTE3Ljk0NyAzMDIuMzEzQzk5Ni40NDggNDI3LjY2MSA5NjQuNjU4IDYyNi41MzQgODI2LjU0MiA3MDIuMDY4QzY4My40MTIgNzY5LjE5NiA4NS45MjA1IDc4MS40MDEgMTIwLjg1NCA0NTIuNzNaIiBmaWxsPSJ3aGl0ZSIvPgo8cGF0aCBkPSJNODU3LjYzMSAyNzguOTcxQzg3Ny45MTMgMjc2LjA3MyA4OTUuMzY5IDI4MC45ODMgOTEwLjA5NCAyOTEuNjk4QzkxMi44MTkgMjk1LjE3MSA5MTUuNDM5IDI5OC43MDkgOTE3Ljk0NyAzMDIuMzE0Qzk5Ni40NDggNDI3LjY2MiA5NjQuNjU4IDYyNi41MzMgODI2LjU0MiA3MDIuMDY4Qzc3MC40MTggNzI4LjM5IDY0NC40MzEgNzQ2LjI2NSA1MTQuMTA3IDczOC40NTZDNTY4LjQ4OCA3MzkuNTQgODA3LjAxNCA3MzcuNjg5IDgzMS44NDkgNjIyLjk0NUM4NzIuMDIgNDk4LjEwNSA3MTkuNzc2IDI5OC42NjQgODU3LjYzMSAyNzguOTcxWiIgZmlsbD0iI0NGRDNEQSIvPgo8cGF0aCBkPSJNMzY3Ljc3MSA4ODguNTQ0QzM2OS42NjkgODY4LjA2MSAzODguODQ2IDg1My44MDcgNDA5LjEzNyA4NTcuMTg3QzQ0Ni41MjcgODYzLjQxNiA0NzYuNzc3IDg2Ni4yNTIgNTE0LjE4IDg2Ni45NzRDNTM0LjY2NSA4NjcuMzcgNTUwLjg2MiA4ODQuODE3IDU0OC45NzEgOTA1LjIxOEM1NDcuNDU0IDkyMS41ODQgNTM0LjYwNCA5MzQuNzQyIDUxOC4yMTEgOTM1LjkyNEM0NzEuNTE1IDkzOS4yOSA0MzcuMzg1IDkzNi40NDQgMzkyLjIwNSA5MjQuNDA4QzM3Ni4zNTUgOTIwLjE4NiAzNjYuMjU3IDkwNC44NzcgMzY3Ljc3MSA4ODguNTQ0WiIgZmlsbD0iIzc5Q0U0QiIvPgo8cGF0aCBkPSJNMzQ3LjE3MSAyODQuMjM1QzMwNy4zMjcgMjgyLjQ2MyAyNDYuMDY5IDI4NS44ODkgMjE0LjE4MiAzMTIuMjI3QzE3OC4xODMgMzQxLjk2MyAxNjYuMDA1IDM5NS44MSAxNjEuODMyIDQ0MC40MTlDMTU3LjY4NyA0ODQuODc3IDE1Ny42ODYgNTQ1Ljg0NCAxODcuODc3IDU4MS42MjFDMjMzLjc0IDYzNS45MjUgNDU5LjIxOCA2NjcuMzMgNTMyLjk5MSA2NzMuMzMzQzUzNy4wMDQgNjczLjU3NSA1NDEuMDE0IDY3My43NjIgNTQ1LjA0IDY3My44OTNDNTkwLjUyMiA2NzUuNDY3IDY1MC43MSA2NzAuOTc4IDY4Mi4yNjggNjM3LjY5MkM3NDEuNTYyIDU3NS4xNzIgNzM0LjQ2OSA0MjUuMzUyIDY3My4wNjggMzY4LjE2M0M1OTMuMzIgMjkzLjg4NiA0NDcuMTI3IDI4NS41NjcgMzQ3LjE3MSAyODQuMjM1WiIgZmlsbD0iIzFEMkYzQyIvPgo8cGF0aCBkPSJNNDY0Ljg2OCA0OTguNTFDNDg1LjQxNyA0NzEuMjEgNTE5LjIxMiA0NjQuOTA2IDU0OC4yNTEgNDcwLjk3OEM1NzcuMDkgNDc3LjAwOCA2MDUuNTMzIDQ5Ni4wNDcgNjE2LjExNyA1MjUuMTg5QzYxOC44MzcgNTMyLjY3NiA2MTQuOTcxIDU0MC45NTEgNjA3LjQ4MyA1NDMuNjcxQzU5OS45OTYgNTQ2LjM5IDU5MS43MjEgNTQyLjUyNSA1ODkuMDAxIDUzNS4wMzhDNTgyLjcyIDUxNy43NDQgNTY0LjI3NyA1MDMuODAxIDU0Mi4zNDcgNDk5LjIxNkM1MjAuNjE4IDQ5NC42NzIgNDk5Ljc2MiA1MDAuMTIyIDQ4Ny45MTYgNTE1Ljg2QzQ4My4xMjUgNTIyLjIyNCA0NzQuMDgyIDUyMy40OTkgNDY3LjcxNyA1MTguNzA4QzQ2MS4zNTMgNTEzLjkxNyA0NjAuMDc3IDUwNC44NzQgNDY0Ljg2OCA0OTguNTFaIiBmaWxsPSIjRUNGQkRBIi8+CjxwYXRoIGQ9Ik0yMjIuOTg3IDQ2MS44OTVDMjQzLjUzNiA0MzQuNTk1IDI3Ny4zMzEgNDI4LjI5MSAzMDYuMzcxIDQzNC4zNjNDMzM1LjIwOSA0NDAuMzkzIDM2My42NTIgNDU5LjQzMiAzNzQuMjM3IDQ4OC41NzRDMzc2Ljk1NiA0OTYuMDYxIDM3My4wOSA1MDQuMzM2IDM2NS42MDMgNTA3LjA1NkMzNTguMTE1IDUwOS43NzUgMzQ5Ljg0IDUwNS45MSAzNDcuMTIgNDk4LjQyM0MzNDAuODM5IDQ4MS4xMjkgMzIyLjM5NiA0NjcuMTg2IDMwMC40NjcgNDYyLjYwMUMyNzguNzM4IDQ1OC4wNTcgMjU3Ljg4MSA0NjMuNTA3IDI0Ni4wMzUgNDc5LjI0NUMyNDEuMjQ0IDQ4NS42MDkgMjMyLjIwMSA0ODYuODg0IDIyNS44MzYgNDgyLjA5M0MyMTkuNDcyIDQ3Ny4zMDIgMjE4LjE5NiA0NjguMjU5IDIyMi45ODcgNDYxLjg5NVoiIGZpbGw9IiNFQ0ZCREEiLz4KPC9nPgo8ZGVmcz4KPGNsaXBQYXRoIGlkPSJjbGlwMF81MjhfMTYwMSI+CjxyZWN0IHdpZHRoPSIxMDgwIiBoZWlnaHQ9IjEwODAiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+Cg==");
+    --avachat-bubble-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12 3C6.5 3 2 6.6 2 11c0 2.4 1.3 4.6 3.4 6.1L4.5 21l4.3-2.4c1 .3 2.1.4 3.2.4 5.5 0 10-3.6 10-8s-4.5-8-10-8z'/%3E%3C/svg%3E");
+  }
+
+  /* --- открытый чат --- */
+  [class*="_widgetContainer_"] {
+    right: 24px !important; bottom: 24px !important;
+    width: 340px !important; max-width: calc(100vw - 32px) !important;
+    border-radius: 16px !important; overflow: hidden !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .18) !important;
+  }
+  /* шапка виджета — тег <header>: сбрасываем общие стили сайта для header (на телефоне он fixed вверху) */
+  [class*="_widgetContainer_"] [class*="_header_"] {
+    position: relative !important; top: auto !important; right: auto !important; bottom: auto !important; left: auto !important;
+    width: auto !important; height: auto; margin: 0 !important; transform: none !important;
+    box-shadow: none !important; z-index: auto !important; animation: none !important;
+  }
+  /* шапка: белая, аватар, название, подпись, крестик */
+  [class*="_widgetContainer_"] [class*="_header_"] {
+    background: #fff !important; color: var(--avachat-header-text) !important;
+    border-radius: 0 !important; border-bottom: 1px solid #e8e8e8;
+    min-height: 60px !important; padding: 10px 16px !important; outline: none !important;
+  }
+  [class*="_widgetContainer_"] [class*="_header_"] img { display: none !important; }
+  [class*="_widgetContainer_"] [class*="_header_"]::before {
+    content: ""; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--avachat-bot-avatar) center / cover no-repeat;
+  }
+  [class*="_widgetContainer_"] [class*="_header_"] span {
+    font-size: 16px; font-weight: 700; line-height: 20px;
+  }
+  [class*="_widgetContainer_"] [class*="_header_"] span::after {
+    content: var(--avachat-subtitle); display: block; font-size: 12px; font-weight: 400; color: #6b7480;
+  }
+  [class*="_widgetContainer_"] [class*="_header_"]::after {
+    content: "\00d7"; font-size: 26px; line-height: 1; color: #6b7480; margin-left: auto; padding: 0 2px;
+  }
+  /* лента сообщений */
+  [class*="_widgetContainer_"] [class*="_chat_"] {
+    height: 430px !important; max-height: calc(100vh - 200px) !important;
+    border: none !important; background: #fff;
+  }
+  [class*="_widgetContainer_"] [class*="_messageDate_"] { font-size: 12px; color: #8a929b; }
+  [class*="_widgetContainer_"] [class*="_botName_"] { display: none !important; }
+  [class*="_widgetContainer_"] [class*="_chatMessage_"] { border-radius: 14px !important; }
+  /* сообщение бота: серый пузырь + робот слева */
+  [class*="_widgetContainer_"] [class*="_otherMessage_"] {
+    position: relative; overflow: visible;
+    margin-left: 40px; width: calc(90% - 40px) !important;
+    background: var(--avachat-bot-bubble) !important; border-bottom-left-radius: 4px !important;
+  }
+  [class*="_widgetContainer_"] [class*="_otherMessage_"] [class*="_messageText_"] { color: var(--avachat-bot-text) !important; font-size: 14px; }
+  [class*="_widgetContainer_"] [class*="_otherMessage_"]::before {
+    content: ""; position: absolute; left: -40px; bottom: 0;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--avachat-bot-avatar) center / cover no-repeat;
+  }
+  /* сообщение пациента */
+  [class*="_widgetContainer_"] [class*="_selfMessage_"] {
+    background: var(--avachat-accent) !important; border-bottom-right-radius: 4px !important;
+  }
+  [class*="_widgetContainer_"] [class*="_selfMessage_"] [class*="_messageText_"] { color: var(--avachat-accent-text) !important; font-size: 14px; }
+  [class*="_widgetContainer_"] [class*="_buttons_"] button {
+    border-radius: 16px !important; border-color: var(--avachat-accent) !important; color: #2f7d16 !important; background: #fff;
+  }
+  /* поле ввода */
+  [class*="_widgetContainer_"] [class*="_messageForm_"] {
+    background: #fff !important; border-top: 1px solid #e8e8e8; padding: 10px 12px !important;
+  }
+  [class*="_widgetContainer_"] [class*="_messageForm_"] [class*="_input_"] {
+    border: none !important; outline: none; background: transparent; font-size: 14px;
+  }
+  [class*="_widgetContainer_"] [class*="_messageForm_"] [class*="_button_"] {
+    background: var(--avachat-accent) !important; border-radius: 50% !important; justify-content: center;
+  }
+
+  /* --- свёрнутый чат: зелёное облачко --- */
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) {
+    width: 60px !important; height: 60px !important; min-width: 0 !important;
+    border-radius: 50% !important; background: var(--avachat-accent) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .2) !important; transition: transform .15s;
+  }
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])):hover { transform: scale(1.06); }
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"] {
+    width: 60px !important; height: 60px !important; min-height: 0 !important; padding: 0 !important;
+    background: var(--avachat-bubble-icon) center / 30px no-repeat !important; border: none;
+  }
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"] > *,
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"]::before,
+  [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"]::after { display: none !important; }
+
+  /* --- телефоны --- */
+  @media (max-width: 480px) {
+    [class*="_widgetContainer_"]:has([class*="_chat_"]) {
+      right: 0 !important; bottom: 0 !important; width: 100% !important; max-width: 100% !important;
+      border-radius: 16px 16px 0 0 !important;
+    }
+    [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) { right: 16px !important; bottom: 16px !important; }
+    [class*="_widgetContainer_"] [class*="_chat_"] { height: calc(100vh - 140px) !important; max-height: none !important; }
+    /* шрифт < 16px заставляет iOS увеличивать страницу при фокусе */
+    [class*="_widgetContainer_"] input[type="text"] { font-size: 16px !important; }
+    /* открытый чат занимает видимую часть экрана над клавиатурой */
+    [class*="_widgetContainer_"][data-kb-fit] {
+      bottom: auto !important; max-height: none !important;
+      display: flex !important; flex-direction: column !important;
+      border-radius: 0 !important; box-shadow: none !important;
+    }
+    [class*="_widgetContainer_"][data-kb-fit] > * { flex: 0 0 auto; }
+    [class*="_widgetContainer_"][data-kb-fit] > :nth-child(2) {
+      flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+    }
+    [class*="_widgetContainer_"][data-kb-fit] [class*="_chat_"] {
+      height: auto !important; max-height: none !important; flex: 1 1 auto; min-height: 0;
+    }
+    html[data-kb-open], html[data-kb-open] body { overflow: hidden; }
+  }
+</style>
+
+<script src="https://admin.chatme-ai.site/widget/common.js" async data-widget-id="b408f975b7310c42cb9fe7ab18f61787"></script>
+
 <script>
-/* Подгоняет открытый виджет chatme под видимую область экрана телефона.
-   iOS не уменьшает страницу при открытой клавиатуре, и виджет, прижатый к низу, уезжает под неё. */
+/* На телефоне подгоняет открытый чат под видимую часть экрана:
+   iOS не уменьшает страницу при открытой клавиатуре, и чат уезжает под неё. */
 (function () {
   var vv = window.visualViewport;
   if (!vv) return;
@@ -109,5 +220,7 @@
   new MutationObserver(fit).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<!-- ===== /Чат-бот для администраторов ===== -->
+
 </body>
 </html>
