@@ -153,6 +153,30 @@
   [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"] > *,
   [class*="_widgetContainer_"]:not(:has([class*="_chat_"])) [class*="_header_"]::after { display: none !important; }
 
+  /* --- компьютер и планшет: открытый чат на весь экран (только на этой странице) --- */
+  @media (min-width: 481px) {
+    [class*="_widgetContainer_"]:has([class*="_chat_"]) {
+      top: 0 !important; right: 0 !important; bottom: 0 !important; left: 0 !important;
+      width: 100% !important; max-width: none !important; height: auto !important; max-height: none !important;
+      border-radius: 0 !important; box-shadow: none !important;
+      display: flex !important; flex-direction: column !important;
+    }
+    [class*="_widgetContainer_"]:has([class*="_chat_"]) > * { flex: 0 0 auto; }
+    [class*="_widgetContainer_"]:has([class*="_chat_"]) > :nth-child(2) {
+      flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+    }
+    /* переписка и поле ввода — колонкой до 900px по центру, чтобы строки не растягивались */
+    [class*="_widgetContainer_"] [class*="_chat_"] {
+      height: auto !important; max-height: none !important; flex: 1 1 auto; min-height: 0;
+      padding-left: max(16px, calc((100% - 900px) / 2)) !important;
+      padding-right: max(16px, calc((100% - 900px) / 2)) !important;
+    }
+    [class*="_widgetContainer_"] [class*="_messageForm_"] {
+      padding-left: max(12px, calc((100% - 900px) / 2)) !important;
+      padding-right: max(12px, calc((100% - 900px) / 2)) !important;
+    }
+  }
+
   /* --- телефоны --- */
   @media (max-width: 480px) {
     [class*="_widgetContainer_"]:has([class*="_chat_"]) {
